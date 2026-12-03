@@ -47,3 +47,15 @@ viewer.addEventListener('close', () => {
   image.removeAttribute('src');
   opener?.focus();
 });
+
+// Start each visit collapsed, including pages restored by the Back button.
+function collapseSections() {
+  document.querySelectorAll('details').forEach(section => {
+    section.open = false;
+  });
+  document.querySelectorAll('video').forEach(video => video.pause());
+  if (viewer.open) viewer.close();
+}
+
+collapseSections();
+window.addEventListener('pageshow', collapseSections);
