@@ -20,6 +20,8 @@ Open `http://localhost:8000` in a browser.
 - `assets/earth-horizon.webp`: background from the original template.
 - `assets/projects/`: 31 optimized WebP images from the supplied photo archive. Filenames are lowercase; spaces are replaced with hyphens. The portrait is `me2.webp`. Image orientation is normalized and original image metadata is removed.
 
+The featured observatory photograph uses `assets/projects/obs2-edited.png`, edited to remove the dome's algae streaks, stand the loose roof pipe upright, and remove the background chimney. The original `obs2.webp` is retained.
+
 ## Pending content
 
 - **Video:** replace the `.video-placeholder` block with the finished introduction video and accessible playback controls/captions.
