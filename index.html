@@ -1,100 +1,778 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Jim's Page. A little space for big ideas, new projects, and whatever comes next.">
-  <meta name="theme-color" content="#050711">
-  <title>Jim's Page | A Little Space for Big Ideas</title>
-  <style>
-    :root { color-scheme: dark; --ink: #f0f3fc; --muted: #aebbd3; }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; background: #050711; }
-    body { margin: 0; padding: clamp(12px, 3vw, 42px); color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: radial-gradient(ellipse at 50% 35%, #17142e 0, #080c1a 53%, #050711 85%); }
-    a { color: inherit; text-decoration: none; }
-    a:focus-visible, summary:focus-visible { outline: 3px solid #a9c5ff; outline-offset: 6px; }
-    .shell { max-width: 1500px; margin: auto; overflow: hidden; border: 1px solid #66699f35; border-radius: 14px; background: #040812; box-shadow: 0 0 50px #6250f01a, 0 24px 100px #0009; }
-    .hero { min-height: min(880px, calc(100svh - 84px)); position: relative; isolation: isolate; display: flex; flex-direction: column; background: #03070e; }
-    .cosmos { position: absolute; inset: 0; z-index: -2; background-image: linear-gradient(90deg, #02061130, transparent 75%), url('assets/earth-horizon.webp'); background-size: cover; background-position: center; }
-    .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1; background: linear-gradient(180deg, #02040a30, transparent 35%, transparent 75%, #03070e 100%); }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 32px 7.5%; gap: 24px; }
-    .brand { display: inline-flex; align-items: center; gap: 12px; font-size: 1.15rem; font-weight: 650; letter-spacing: -.04em; white-space: nowrap; }
-    .orbit { width: 27px; height: 27px; display: inline-block; position: relative; border: 1px solid #a7bfff; border-radius: 50%; transform: rotate(-35deg); }
-    .orbit::before { content: ""; position: absolute; inset: 7px -5px; border: 1px solid #b8a2ff; border-radius: 50%; }
-    .orbit::after { content: ""; position: absolute; width: 4px; height: 4px; top: 2px; right: 2px; border-radius: 50%; background: #dce7ff; box-shadow: 0 0 10px #a49bff; }
-    nav { display: flex; align-items: center; gap: 32px; padding: 11px 22px; border: 1px solid #a3b8fc16; border-radius: 99px; background: #080c1633; font-size: .9rem; }
-    nav a { color: #b3bfd4; transition: color .2s; }
-    nav a:hover, nav a[aria-current] { color: #fff; }
-    .content { width: 100%; padding: clamp(55px, 8vh, 100px) 7.5% 210px; }
-    .eyebrow { margin: 0 0 24px; font-size: .8rem; font-weight: 550; letter-spacing: .2em; color: #b7b6ef; }
-    h1 { font-size: clamp(3.1rem, 5.8vw, 5.75rem); line-height: 1.06; letter-spacing: -.055em; font-weight: 650; margin: 0 0 25px; max-width: 850px; text-wrap: balance; text-shadow: 0 2px 35px #0006; }
-    h1 span { color: #d6e4ff; }
-    .intro { max-width: 420px; margin: 0; font-size: 1.05rem; line-height: 1.75; color: var(--muted); }
-    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 7px; font-size: .9rem; font-weight: 550; transition: transform .2s, background .2s, box-shadow .2s; }
-    .button:hover { transform: translateY(-2px); }
-    .primary { border: 1px solid #a69bff70; background: linear-gradient(110deg, #7229f6, #5558f0); box-shadow: inset 0 1px 0 #ffffff25, 0 4px 25px #5f45ea30; }
-    .primary:hover { box-shadow: 0 4px 32px #7553f860; }
-    .secondary { border: 1px solid #b6cbff30; background: #7390c31a; color: #e2e9f8; }
-    .secondary:hover { background: #7390c32b; }
-    .hero-footer { position: absolute; inset: auto 7.5% 30px; display: flex; justify-content: space-between; gap: 20px; color: #95a8c7; font-size: .8rem; letter-spacing: .03em; }
-    .about { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; padding: 65px 7.5%; border-top: 1px solid #819ac51c; background: linear-gradient(140deg, #090d1b, #060912); scroll-margin-top: 25px; }
-    .about .eyebrow { margin-bottom: 14px; }
-    h2 { margin: 0; font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 550; line-height: 1.15; letter-spacing: -.04em; }
-    .about p:last-child { margin: 0; max-width: 440px; font-size: 1rem; line-height: 1.8; color: var(--muted); }
-    .about a { color: #c4b7ff; text-decoration: underline; text-underline-offset: 4px; }
-    .skip { position: absolute; top: -100px; left: 20px; padding: 12px; background: #15152d; z-index: 5; border-radius: 5px; }
-    .skip:focus { top: 20px; }
-    @media (min-width: 1600px) { .hero { min-height: 880px; } }
-    @media (max-width: 700px) {
-      body { padding: 12px; }
-      .shell { border-radius: 10px; }
-      .hero { min-height: 780px; min-height: max(740px, calc(100svh - 24px)); }
-      header { padding: 26px 7%; gap: 20px; align-items: flex-start; }
-      .brand { font-size: 1rem; gap: 9px; }
-      .orbit { width: 22px; height: 22px; }
-      nav { border: 0; background: transparent; padding: 4px 0; gap: 18px; font-size: .85rem; }
-      nav .github-nav { display: none; }
-      .content { padding: 88px 7% 250px; }
-      .eyebrow { font-size: .75rem; letter-spacing: .17em; }
-      h1 { font-size: clamp(2.8rem, 10.8vw, 4.5rem); }
-      .intro { max-width: 320px; font-size: 1rem; }
-      .cosmos { background-position: 54% center; }
-      .hero-footer { inset: auto 7% 25px; font-size: .75rem; }
-      .about { grid-template-columns: 1fr; padding: 45px 7%; gap: 22px; }
-    }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .button, nav a { transition: none; } .button:hover { transform: none; } }
-  </style>
-</head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <div class="shell">
-    <section class="hero" id="home" aria-label="Welcome to Jim's Page">
-      <div class="cosmos" aria-hidden="true"></div>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="James Irwin, Senior Systems Engineer. A portfolio spanning software, infrastructure, observatory automation, and hands-on engineering.">
+    <meta name="theme-color" content="#060a13">
+    <title>
+      James Irwin | Senior Systems Engineer
+    </title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer>
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <div class="shell">
       <header>
-        <a class="brand" href="#home" aria-label="Jim's Page home"><span class="orbit" aria-hidden="true"></span>Jim's Page</a>
+        <a class="brand" href="#home" aria-label="James Irwin home">
+          <span class="orbit" aria-hidden="true">
+          </span>
+          JAMES IRWIN
+        </a>
         <nav aria-label="Main navigation">
-          <a href="#home" aria-current="page">Home</a>
-          <a href="#about">About</a>
-          <a class="github-nav" href="https://github.com/copernicus99/JimzPage">GitHub</a>
+          <a href="#professional">
+            Professional
+          </a>
+          <a href="#projects">
+            Projects
+          </a>
+          <a href="#contact">
+            Contact
+          </a>
         </nav>
       </header>
-      <main class="content" id="main">
-        <p class="eyebrow">A NEW SPACE. A NEW BEGINNING.</p>
-        <h1>A little space.<br><span>For big ideas.</span></h1>
-        <p class="intro">Welcome to Jim's Page. A home for projects, experiments, and whatever comes next.</p>
-        <div class="actions">
-          <a class="button primary" href="#about">Explore this space</a>
-          <a class="button secondary" href="https://github.com/copernicus99/JimzPage">View on GitHub</a>
-        </div>
+      <main id="main">
+        <section class="hero" id="home" aria-labelledby="hero-title">
+          <div class="hero-content">
+            <div>
+              <p class="eyebrow">
+                Senior Systems Engineer
+              </p>
+              <h1 id="hero-title">
+                Practical solutions.
+                <br>
+                <span>
+                  From code
+                  <br>
+                  to hardware.
+                </span>
+              </h1>
+              <p class="intro">
+                I connect software, infrastructure, and hands-on engineering to turn complex problems into working systems.
+              </p>
+              <div class="actions">
+                <a class="button primary" href="#projects">
+                  Explore my projects
+                </a>
+                <a class="button" href="#contact">
+                  Get in touch
+                </a>
+              </div>
+            </div>
+            <figure class="portrait">
+              <img src="assets/projects/me2.webp" alt="James Irwin in his technical workspace" width="654" height="877" fetchpriority="high" decoding="async">
+              <figcaption>
+                <span>
+                  JAMES IRWIN
+                </span>
+                Curiosity. Ownership.
+                <br>
+                Follow-through.
+              </figcaption>
+            </figure>
+          </div>
+          <div class="capabilities" aria-label="Areas of focus">
+            <span>
+              Systems &amp; infrastructure
+            </span>
+            <span>
+              Software &amp; web apps
+            </span>
+            <span>
+              Automation &amp; controls
+            </span>
+            <span>
+              Design &amp; build
+            </span>
+          </div>
+        </section>
+        <section class="section professional" id="professional" aria-labelledby="professional-title">
+          <p class="eyebrow">
+            Professional status
+          </p>
+          <h2 id="professional-title">
+            The person you drop
+            <br>
+            into a complex problem.
+          </h2>
+          <div class="professional-grid">
+            <blockquote>
+              <p>
+                A former leader called me his
+                <strong>
+                  “Special Ops Agent”
+                </strong>
+                —and documented it in my annual review. He said he could drop me into any situation, confident I would add value and develop one or more workable solutions.
+              </p>
+              <footer>
+                A perspective from a former leader, in my own words.
+              </footer>
+            </blockquote>
+            <div class="video-placeholder" aria-label="Introduction video, pending">
+              <span class="video-mark" aria-hidden="true">
+                <svg viewbox="0 0 24 24" fill="none">
+                  <path d="M8 5v14l11-7L8 5Z" stroke="currentColor" stroke-width="1.5">
+                  </path>
+                </svg>
+              </span>
+              <h3>
+                A short introduction
+              </h3>
+              <p>
+                <span class="badge">
+                  Video pending
+                </span>
+                <br>
+                A personal introduction is in progress.
+              </p>
+            </div>
+          </div>
+          <details class="resume">
+            <summary>
+              <span>
+                Résumé
+              </span>
+              <span class="badge">
+                Update in progress
+              </span>
+            </summary>
+            <div class="resume-content">
+              <p>
+                <strong>
+                  Résumé pending.
+                </strong>
+                I’m updating it to include a success story for each role. The completed résumé will be available here.
+              </p>
+              <p>
+                In the meantime,
+                <a href="mailto:jamesirwin2012@gmail.com">
+                  contact me directly
+                </a>
+                to discuss my experience.
+              </p>
+            </div>
+          </details>
+        </section>
+        <section class="section" id="projects" aria-labelledby="projects-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">
+                Recent personal endeavors
+              </p>
+              <h2 id="projects-title">
+                Built out of curiosity.
+                <br>
+                Finished with ownership.
+              </h2>
+            </div>
+          </div>
+          <p class="project-intro">
+            These projects keep me busy between family and career. Most are labors of love. I designed, built, and installed each one end-to-end myself.
+          </p>
+          <article class="feature" aria-labelledby="observatory-title">
+            <div class="feature-copy">
+              <p class="eyebrow">
+                Featured project · Observatory
+              </p>
+              <h3 id="observatory-title">
+                From the dome
+                <br>
+                to the data.
+              </h3>
+              <p>
+                An Astronomical League certified observatory, integrating optical instruments, custom controls, and remote access.
+              </p>
+              <ul class="muted">
+                <li>
+                  Telescopes, optical instruments, and scope/dome tracking hardware and software
+                </li>
+                <li>
+                  Imaging trains and capture/processing systems
+                </li>
+                <li>
+                  Software and architecture for local university scheduling and remote viewing
+                </li>
+                <li>
+                  Custom VDI access, booking tools, and weather data sharing
+                </li>
+              </ul>
+              <p style="margin-top:20px;margin-bottom:0;font-size:.875rem">
+                Funding partially provided by the Lehigh University Space Grant Consortium.
+              </p>
+              <div class="tags">
+                <span>
+                  Systems integration
+                </span>
+                <span>
+                  Remote access
+                </span>
+                <span>
+                  Automation
+                </span>
+              </div>
+            </div>
+            <div class="feature-media">
+              <button class="image-button" type="button" data-image="assets/projects/obs2.webp" data-caption="Completed rooftop observatory and dome" data-group="Observatory" aria-label="Enlarge: Completed rooftop observatory and dome">
+                <img src="assets/projects/obs2.webp" alt="Completed rooftop observatory and dome" width="1200" height="1600" loading="lazy" decoding="async">
+              </button>
+              <button class="image-button" type="button" data-image="assets/projects/obs1.webp" data-caption="Observatory structure and dome design in SketchUp" data-group="Observatory" aria-label="Enlarge: Observatory structure and dome design in SketchUp">
+                <img src="assets/projects/obs1.webp" alt="Observatory structure and dome design in SketchUp" width="1600" height="872" loading="lazy" decoding="async">
+              </button>
+            </div>
+          </article>
+          <div class="subheading">
+            <h3>
+              Web apps &amp; hosting
+            </h3>
+            <span>
+              Built, deployed, and maintained.
+            </span>
+          </div>
+          <div class="app-grid">
+            <article class="app">
+              <button class="image-button" type="button" data-image="assets/projects/ai2.webp" data-caption="AI2 Observatory website" data-group="AI2 Observatory" aria-label="Enlarge: AI2 Observatory website">
+                <img src="assets/projects/ai2.webp" alt="AI2 Observatory website" width="963" height="605" loading="lazy" decoding="async">
+              </button>
+              <div class="app-copy">
+                <div class="app-top">
+                  <h4>
+                    AI2 Observatory
+                  </h4>
+                </div>
+                <p>
+                  A web project at the intersection of astronomy and technology.
+                </p>
+                <a href="https://www.ai2observatory.com" target="_blank" rel="noopener noreferrer">
+                  ai2observatory.com
+                  <span class="offscreen">
+                    (opens in a new tab)
+                  </span>
+                </a>
+              </div>
+            </article>
+            <article class="app">
+              <button class="image-button" type="button" data-image="assets/projects/stonepatternizer.webp" data-caption="Stone Patternizer application and development workspace" data-group="Stone Patternizer" aria-label="Enlarge: Stone Patternizer application and development workspace">
+                <img src="assets/projects/stonepatternizer.webp" alt="Stone Patternizer application and development workspace" width="1600" height="918" loading="lazy" decoding="async">
+              </button>
+              <div class="app-copy">
+                <div class="app-top">
+                  <h4>
+                    Stone Patternizer
+                  </h4>
+                </div>
+                <p>
+                  A publicly accessible web app, developed with a private codebase.
+                </p>
+                <a href="https://app.stonepatternizer.com" target="_blank" rel="noopener noreferrer">
+                  app.stonepatternizer.com
+                  <span class="offscreen">
+                    (opens in a new tab)
+                  </span>
+                </a>
+              </div>
+            </article>
+            <article class="app">
+              <button class="image-button" type="button" data-image="assets/projects/doitformedash.webp" data-caption="Do It For Me Dash website" data-group="Do It For Me Dash" aria-label="Enlarge: Do It For Me Dash website">
+                <img src="assets/projects/doitformedash.webp" alt="Do It For Me Dash website" width="1076" height="747" loading="lazy" decoding="async">
+              </button>
+              <div class="app-copy">
+                <div class="app-top">
+                  <h4>
+                    Do It For Me Dash
+                  </h4>
+                </div>
+                <p>
+                  A gaming marketplace project built for my kids.
+                </p>
+                <a href="https://doitformedash.com" target="_blank" rel="noopener noreferrer">
+                  doitformedash.com
+                  <span class="offscreen">
+                    (opens in a new tab)
+                  </span>
+                </a>
+              </div>
+            </article>
+            <article class="app">
+              <button class="image-button" type="button" data-image="assets/projects/smileemi.webp" data-caption="Smile EMI application" data-group="Smile EMI" aria-label="Enlarge: Smile EMI application">
+                <img src="assets/projects/smileemi.webp" alt="Smile EMI application" width="701" height="537" loading="lazy" decoding="async">
+              </button>
+              <div class="app-copy">
+                <div class="app-top">
+                  <h4>
+                    Smile EMI
+                  </h4>
+                </div>
+                <p>
+                  A personal app built to bring encouragement to my niece during a difficult time.
+                </p>
+                <a href="https://smile-emi.com" target="_blank" rel="noopener noreferrer">
+                  smile-emi.com
+                  <span class="offscreen">
+                    (opens in a new tab)
+                  </span>
+                </a>
+              </div>
+            </article>
+            <article class="app">
+              <button class="image-button" type="button" data-image="assets/projects/avionic.webp" data-caption="Archived Avionic Apps website screenshot" data-group="Avionic Apps" aria-label="Enlarge: Archived Avionic Apps website screenshot">
+                <img src="assets/projects/avionic.webp" alt="Archived Avionic Apps website screenshot" width="1025" height="945" loading="lazy" decoding="async">
+              </button>
+              <div class="app-copy">
+                <div class="app-top">
+                  <h4>
+                    Avionic Apps
+                  </h4>
+                </div>
+                <span class="badge">
+                  Products offline
+                </span>
+                <p>
+                  An earlier web venture. Products are currently offline.
+                </p>
+                <span class="muted">
+                  AvionicApps.com
+                </span>
+              </div>
+            </article>
+            <article class="app">
+              <button class="image-button" type="button" data-image="assets/projects/peoplequest.webp" data-caption="Archived PeopleQuest website screenshot" data-group="PeopleQuest" aria-label="Enlarge: Archived PeopleQuest website screenshot">
+                <img src="assets/projects/peoplequest.webp" alt="Archived PeopleQuest website screenshot" width="1125" height="975" loading="lazy" decoding="async">
+              </button>
+              <div class="app-copy">
+                <div class="app-top">
+                  <h4>
+                    PeopleQuest
+                  </h4>
+                </div>
+                <span class="badge">
+                  Products offline
+                </span>
+                <p>
+                  An earlier web venture. Products are currently offline.
+                </p>
+                <span class="muted">
+                  PeopleQuest.com
+                </span>
+              </div>
+            </article>
+          </div>
+          <aside class="hosting" aria-label="Web hosting experience">
+            <div>
+              <h4>
+                Beyond the application
+              </h4>
+              <p>
+                Webserver ownership &amp; management
+              </p>
+            </div>
+            <p>
+              VPS build-out and configuration, cPanel, hPanel, SFTP, WordPress/PHP, SSH, SSL, DNS, and operating system installation and maintenance.
+            </p>
+          </aside>
+        </section>
+        <section class="section technical" id="technical" aria-labelledby="technical-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">
+                Other technical pursuits
+              </p>
+              <h2 id="technical-title">
+                Software meets
+                <br>
+                the physical world.
+              </h2>
+            </div>
+            <p>
+              Custom controls, embedded projects, and infrastructure. Expand a project for the details and photographs.
+            </p>
+          </div>
+          <details class="project">
+            <summary>
+              <img src="assets/projects/faces.webp" alt="" width="1600" height="669" loading="lazy" decoding="async">
+              <div class="project-title">
+                <h3>
+                  AI facial recognition
+                </h3>
+                <p>
+                  Second place · Marriott Code Fest · March 2022
+                </p>
+              </div>
+            </summary>
+            <div class="project-body">
+              <span class="award">
+                Second place · Marriott’s first Code Fest · March 2022
+              </span>
+              <p>
+                I developed an AI facial recognition system that earned second place in the competition.
+              </p>
+              <div class="project-gallery single">
+                <button class="image-button" type="button" data-image="assets/projects/faces.webp" data-caption="Facial recognition system: code, architecture, and interface" data-group="AI facial recognition" aria-label="Enlarge: Facial recognition system: code, architecture, and interface">
+                  <img src="assets/projects/faces.webp" alt="Facial recognition system: code, architecture, and interface" width="1600" height="669" loading="lazy" decoding="async">
+                </button>
+              </div>
+            </div>
+          </details>
+          <details class="project">
+            <summary>
+              <img src="assets/projects/dome_control2.webp" alt="" width="1600" height="1200" loading="lazy" decoding="async">
+              <div class="project-title">
+                <h3>
+                  Dome automation
+                </h3>
+                <p>
+                  Velleman K8055 · Arduino · Relay switching
+                </p>
+              </div>
+            </summary>
+            <div class="project-body">
+              <p>
+                A custom observatory dome automation system built around a Velleman K8055 board, with Arduino control and relay switching. I designed, built, and installed the system end-to-end.
+              </p>
+              <div class="project-gallery">
+                <button class="image-button" type="button" data-image="assets/projects/dome_control1.webp" data-caption="Observatory dome control wiring schematic" data-group="Dome automation" aria-label="Enlarge: Observatory dome control wiring schematic">
+                  <img src="assets/projects/dome_control1.webp" alt="Observatory dome control wiring schematic" width="1320" height="999" loading="lazy" decoding="async">
+                </button>
+                <button class="image-button" type="button" data-image="assets/projects/dome_control2.webp" data-caption="Completed observatory dome control panel" data-group="Dome automation" aria-label="Enlarge: Completed observatory dome control panel">
+                  <img src="assets/projects/dome_control2.webp" alt="Completed observatory dome control panel" width="1600" height="1200" loading="lazy" decoding="async">
+                </button>
+              </div>
+            </div>
+          </details>
+          <details class="project">
+            <summary>
+              <img src="assets/projects/gate-2.webp" alt="" width="1200" height="1600" loading="lazy" decoding="async">
+              <div class="project-title">
+                <h3>
+                  Custom gate controller
+                </h3>
+                <p>
+                  Mighty Mule · Custom soft-close control
+                </p>
+              </div>
+            </summary>
+            <div class="project-body">
+              <p>
+                A custom soft-close controller for a Mighty Mule gate, combining control logic and a purpose-built hardware installation.
+              </p>
+              <div class="project-gallery">
+                <button class="image-button" type="button" data-image="assets/projects/gate-1.webp" data-caption="Soft-close gate controller logic and code" data-group="Custom gate controller" aria-label="Enlarge: Soft-close gate controller logic and code">
+                  <img src="assets/projects/gate-1.webp" alt="Soft-close gate controller logic and code" width="1600" height="947" loading="lazy" decoding="async">
+                </button>
+                <button class="image-button" type="button" data-image="assets/projects/gate-2.webp" data-caption="Installed gate controller electronics" data-group="Custom gate controller" aria-label="Enlarge: Installed gate controller electronics">
+                  <img src="assets/projects/gate-2.webp" alt="Installed gate controller electronics" width="1200" height="1600" loading="lazy" decoding="async">
+                </button>
+              </div>
+            </div>
+          </details>
+          <details class="project">
+            <summary>
+              <img src="assets/projects/hanheld_game.webp" alt="" width="1600" height="848" loading="lazy" decoding="async">
+              <div class="project-title">
+                <h3>
+                  Portable handheld game console
+                </h3>
+                <p>
+                  Arduino &amp; Raspberry Pi projects
+                </p>
+              </div>
+            </summary>
+            <div class="project-body">
+              <p>
+                A portable handheld game console, designed and built as part of my Arduino and Raspberry Pi projects.
+              </p>
+              <div class="project-gallery single">
+                <button class="image-button" type="button" data-image="assets/projects/hanheld_game.webp" data-caption="Custom handheld game console and development workspace" data-group="Portable handheld game console" aria-label="Enlarge: Custom handheld game console and development workspace">
+                  <img src="assets/projects/hanheld_game.webp" alt="Custom handheld game console and development workspace" width="1600" height="848" loading="lazy" decoding="async">
+                </button>
+              </div>
+            </div>
+          </details>
+          <details class="project">
+            <summary>
+              <img src="assets/projects/solar2.webp" alt="" width="1244" height="410" loading="lazy" decoding="async">
+              <div class="project-title">
+                <h3>
+                  Off-grid solar power bank
+                </h3>
+                <p>
+                  Solar generation · Energy storage
+                </p>
+              </div>
+            </summary>
+            <div class="project-body">
+              <p>
+                An off-grid solar power bank project, from the physical array to the supporting system configuration.
+              </p>
+              <div class="project-gallery">
+                <button class="image-button" type="button" data-image="assets/projects/solar1.webp" data-caption="Solar power system monitoring and configuration" data-group="Off-grid solar power bank" aria-label="Enlarge: Solar power system monitoring and configuration">
+                  <img src="assets/projects/solar1.webp" alt="Solar power system monitoring and configuration" width="1510" height="691" loading="lazy" decoding="async">
+                </button>
+                <button class="image-button" type="button" data-image="assets/projects/solar2.webp" data-caption="Off-grid solar array installation" data-group="Off-grid solar power bank" aria-label="Enlarge: Off-grid solar array installation">
+                  <img src="assets/projects/solar2.webp" alt="Off-grid solar array installation" width="1244" height="410" loading="lazy" decoding="async">
+                </button>
+              </div>
+            </div>
+          </details>
+          <details class="project">
+            <summary>
+              <img src="assets/projects/crypto.webp" alt="" width="1296" height="979" loading="lazy" decoding="async">
+              <div class="project-title">
+                <h3>
+                  Ethereum mining rigs
+                </h3>
+                <p>
+                  4 Linux rigs · Almost 200 GB of GPU memory
+                </p>
+              </div>
+            </summary>
+            <div class="project-body">
+              <p>
+                I built four complete Ethereum mining rigs with almost 200 GB of combined GPU memory. They ran SMOS on Linux and were powered by an off-grid solar array.
+              </p>
+              <div class="project-gallery single">
+                <button class="image-button" type="button" data-image="assets/projects/crypto.webp" data-caption="Four custom-built Ethereum mining rigs" data-group="Ethereum mining rigs" aria-label="Enlarge: Four custom-built Ethereum mining rigs">
+                  <img src="assets/projects/crypto.webp" alt="Four custom-built Ethereum mining rigs" width="1296" height="979" loading="lazy" decoding="async">
+                </button>
+              </div>
+            </div>
+          </details>
+          <details class="project">
+            <summary>
+              <img src="assets/projects/roblox.webp" alt="" width="1303" height="785" loading="lazy" decoding="async">
+              <div class="project-title">
+                <h3>
+                  Roblox game development
+                </h3>
+                <p>
+                  Game scripting · Custom Blender assets
+                </p>
+              </div>
+            </summary>
+            <div class="project-body">
+              <p>
+                I wrote multiple Roblox games, including accessories I modeled in Blender.
+              </p>
+              <div class="project-gallery single">
+                <button class="image-button" type="button" data-image="assets/projects/roblox.webp" data-caption="Roblox game development and custom assets" data-group="Roblox game development" aria-label="Enlarge: Roblox game development and custom assets">
+                  <img src="assets/projects/roblox.webp" alt="Roblox game development and custom assets" width="1303" height="785" loading="lazy" decoding="async">
+                </button>
+              </div>
+            </div>
+          </details>
+          <details class="project">
+            <summary>
+              <img src="assets/projects/reolink2.webp" alt="" width="1586" height="884" loading="lazy" decoding="async">
+              <div class="project-title">
+                <h3>
+                  Commercial video surveillance
+                </h3>
+                <p>
+                  Multiple deployments · Hundreds of cameras
+                </p>
+              </div>
+            </summary>
+            <div class="project-body">
+              <p>
+                Multiple commercial video surveillance deployments totaling hundreds of cameras, including system design and installation.
+              </p>
+              <div class="project-gallery">
+                <button class="image-button" type="button" data-image="assets/projects/reolink1.webp" data-caption="Video surveillance system connection design" data-group="Commercial video surveillance" aria-label="Enlarge: Video surveillance system connection design">
+                  <img src="assets/projects/reolink1.webp" alt="Video surveillance system connection design" width="1492" height="785" loading="lazy" decoding="async">
+                </button>
+                <button class="image-button" type="button" data-image="assets/projects/reolink2.webp" data-caption="Multi-camera surveillance deployment" data-group="Commercial video surveillance" aria-label="Enlarge: Multi-camera surveillance deployment">
+                  <img src="assets/projects/reolink2.webp" alt="Multi-camera surveillance deployment" width="1586" height="884" loading="lazy" decoding="async">
+                </button>
+              </div>
+            </div>
+          </details>
+          <details class="project">
+            <summary>
+              <img src="assets/projects/network.webp" alt="" width="1479" height="1054" loading="lazy" decoding="async">
+              <div class="project-title">
+                <h3>
+                  Corporate network installations
+                </h3>
+                <p>
+                  Layer 2 networks · Switching · Bridges · Wireless
+                </p>
+              </div>
+            </summary>
+            <div class="project-body">
+              <p>
+                I built large-scale Layer 2 networks using multiple switches, bridges, and wireless access points.
+              </p>
+              <div class="project-gallery single">
+                <button class="image-button" type="button" data-image="assets/projects/network.webp" data-caption="Corporate network design and deployment documentation" data-group="Corporate network installations" aria-label="Enlarge: Corporate network design and deployment documentation">
+                  <img src="assets/projects/network.webp" alt="Corporate network design and deployment documentation" width="1479" height="1054" loading="lazy" decoding="async">
+                </button>
+              </div>
+            </div>
+          </details>
+        </section>
+        <section class="section" id="beyond" aria-labelledby="beyond-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">
+                Other distractions
+              </p>
+              <h2 id="beyond-title">
+                The same mindset.
+                <br>
+                A different set of tools.
+              </h2>
+            </div>
+            <p>
+              From SketchUp plans to the finished structure, I enjoy making things that work in the real world.
+            </p>
+          </div>
+          <div class="build-grid">
+            <article class="build">
+              <div class="build-gallery">
+                <button class="image-button" type="button" data-image="assets/projects/deck_1.webp" data-caption="Deck design in SketchUp" data-group="Deck design &amp; build" aria-label="Enlarge: Deck design in SketchUp">
+                  <img src="assets/projects/deck_1.webp" alt="Deck design in SketchUp" width="1600" height="877" loading="lazy" decoding="async">
+                </button>
+                <button class="image-button" type="button" data-image="assets/projects/deck_2.webp" data-caption="Completed deck alongside the house" data-group="Deck design &amp; build" aria-label="Enlarge: Completed deck alongside the house">
+                  <img src="assets/projects/deck_2.webp" alt="Completed deck alongside the house" width="1200" height="1600" loading="lazy" decoding="async">
+                </button>
+                <button class="image-button" type="button" data-image="assets/projects/deck_3.webp" data-caption="Deck construction and structural supports" data-group="Deck design &amp; build" aria-label="Enlarge: Deck construction and structural supports">
+                  <img src="assets/projects/deck_3.webp" alt="Deck construction and structural supports" width="939" height="702" loading="lazy" decoding="async">
+                </button>
+                <button class="image-button" type="button" data-image="assets/projects/deck_4.webp" data-caption="Completed deck stairway" data-group="Deck design &amp; build" aria-label="Enlarge: Completed deck stairway">
+                  <img src="assets/projects/deck_4.webp" alt="Completed deck stairway" width="931" height="899" loading="lazy" decoding="async">
+                </button>
+              </div>
+              <div class="build-copy">
+                <h3>
+                  Design it. Then build it.
+                </h3>
+                <p>
+                  SketchUp designs and hands-on construction: decks, home additions, and the observatory. Planning and execution, together.
+                </p>
+              </div>
+            </article>
+            <article class="build">
+              <div class="build-gallery">
+                <button class="image-button" type="button" data-image="assets/projects/pav1.webp" data-caption="Cedar pavilion design in SketchUp" data-group="Cedar pavilion" aria-label="Enlarge: Cedar pavilion design in SketchUp">
+                  <img src="assets/projects/pav1.webp" alt="Cedar pavilion design in SketchUp" width="1600" height="725" loading="lazy" decoding="async">
+                </button>
+                <button class="image-button" type="button" data-image="assets/projects/pav2.webp" data-caption="Completed cedar pavilion" data-group="Cedar pavilion" aria-label="Enlarge: Completed cedar pavilion">
+                  <img src="assets/projects/pav2.webp" alt="Completed cedar pavilion" width="1600" height="1200" loading="lazy" decoding="async">
+                </button>
+                <button class="image-button" type="button" data-image="assets/projects/pav3.webp" data-caption="Cedar pavilion seating area" data-group="Cedar pavilion" aria-label="Enlarge: Cedar pavilion seating area">
+                  <img src="assets/projects/pav3.webp" alt="Cedar pavilion seating area" width="1600" height="578" loading="lazy" decoding="async">
+                </button>
+              </div>
+              <div class="build-copy">
+                <h3>
+                  A cedar pavilion, end-to-end.
+                </h3>
+                <p>
+                  From the initial SketchUp model to a finished space for family and friends.
+                </p>
+              </div>
+            </article>
+          </div>
+          <article class="electrical">
+            <div>
+              <h3>
+                Licensed electrician
+              </h3>
+              <p>
+                Residential and commercial work, electrical upgrades and extensions, generator installations, and custom projects—including a centralized heating control system for fish tanks.
+              </p>
+            </div>
+            <div class="project-gallery">
+              <button class="image-button" type="button" data-image="assets/projects/gen_ats.webp" data-caption="Generator automatic transfer switch installation" data-group="Electrical projects" aria-label="Enlarge: Generator automatic transfer switch installation">
+                <img src="assets/projects/gen_ats.webp" alt="Generator automatic transfer switch installation" width="1200" height="1600" loading="lazy" decoding="async">
+              </button>
+              <button class="image-button" type="button" data-image="assets/projects/tank-heater.webp" data-caption="Custom centralized fish tank heating control system" data-group="Electrical projects" aria-label="Enlarge: Custom centralized fish tank heating control system">
+                <img src="assets/projects/tank-heater.webp" alt="Custom centralized fish tank heating control system" width="691" height="866" loading="lazy" decoding="async">
+              </button>
+            </div>
+          </article>
+          <div class="life">
+            <div>
+              <h3>
+                Repair &amp; problem-solving
+              </h3>
+              <p>
+                I maintain and repair most of my neighbors’ lawn mowers, snowblowers, and other yard tools, as well as home appliances.
+              </p>
+            </div>
+            <div>
+              <h3>
+                Away from the workbench
+              </h3>
+              <p>
+                Carpentry, gardening, snowboarding, travelling, and volunteering for causes that matter to me.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section class="section contact" id="contact" aria-labelledby="contact-title">
+          <p class="eyebrow">
+            Let’s connect
+          </p>
+          <h2 id="contact-title">
+            Have a complex problem?
+            <br>
+            I’d like to hear about it.
+          </h2>
+          <p>
+            For conversations about senior systems engineering roles, my experience, or the projects here, email is the best place to reach me.
+          </p>
+          <a class="contact-email" href="mailto:jamesirwin2012@gmail.com">
+            jamesirwin2012@gmail.com
+          </a>
+          <div class="contact-bottom">
+            <a class="button" href="https://github.com/copernicus99?tab=repositories" target="_blank" rel="noopener noreferrer">
+              Explore my GitHub
+              <span class="offscreen">
+                (opens in a new tab)
+              </span>
+            </a>
+            <p>
+              Social? I tend to avoid the social (tr)apps.
+              <br>
+              You’ll find me building things instead.
+            </p>
+          </div>
+        </section>
       </main>
-      <div class="hero-footer"><span>JIMZPAGE.COM</span><span>More on the horizon.</span></div>
-    </section>
-    <section class="about" id="about" aria-labelledby="about-title">
-      <div><p class="eyebrow">JUST GETTING STARTED</p><h2>Room for what's next.</h2></div>
-      <p>This is the beginning of Jim's Page. For now, a small landing spot. Soon, a place to share new ideas and things I'm building. Follow along on <a href="https://github.com/copernicus99/JimzPage">GitHub</a>.</p>
-    </section>
-  </div>
-</body>
+      <footer class="site-footer">
+        <span>
+          JAMES IRWIN · JIMZPAGE.COM
+        </span>
+        <a href="#home">
+          Back to top
+        </a>
+      </footer>
+    </div>
+    <dialog id="image-viewer" aria-labelledby="viewer-title" aria-describedby="viewer-caption">
+      <div class="viewer-top">
+        <h2 id="viewer-title">
+          Project image
+        </h2>
+        <div class="viewer-controls">
+          <button type="button" data-step="-1">
+            Previous
+          </button>
+          <button type="button" data-step="1">
+            Next
+          </button>
+          <button type="button" id="close-viewer" autofocus>
+            Close
+          </button>
+        </div>
+      </div>
+      <img id="viewer-image" alt="">
+      <p id="viewer-caption" aria-live="polite">
+      </p>
+    </dialog>
+  </body>
 </html>
-
