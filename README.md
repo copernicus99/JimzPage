@@ -22,10 +22,15 @@ Open `http://localhost:8000` in a browser.
 
 The featured observatory photograph uses `assets/projects/obs2-edited.png`, edited to remove the dome's algae streaks, stand the loose roof pipe upright, and remove the background chimney. The original `obs2.webp` is retained.
 
-## Pending content
+## Professional video and résumé
 
-- **Video:** replace the `.video-placeholder` block with the finished introduction video and accessible playback controls/captions.
-- **Résumé:** replace `.resume-content` with the revised résumé, including a success story for each role. Keep the native expandable `<details>` interaction; add a downloadable file when available.
+- `assets/professional/james-irwin-introduction.mp4`: the supplied introduction video, displayed in a portrait player with native playback controls and a separate direct link. The player stays visible; it does not autoplay and uses metadata-only preloading. The MP4 contains H.264 video and AAC audio with its metadata before the media data for progressive playback. No separate caption file was supplied.
+- `assets/professional/james-irwin-resume-2026.docx`: the original supplied Word résumé, available to download from the expanded résumé section.
+- `.resume-document` in `index.html`: a readable HTML version of the résumé with its supplied wording retained and semantic headings/lists. When replacing the Word file, update this HTML to match.
+
+Both media files live under `assets/`, so the existing VPS updater copies them along with the rest of the site.
+
+The résumé and technical project disclosures start collapsed. They also reset to collapsed when returning with the browser's Back/Forward controls. The video player remains visible and starts paused.
 
 Avionic Apps and PeopleQuest are presented as historical projects with products offline. The mining project describes historical Ethereum rigs and almost 200 GB of combined GPU memory.
 
