@@ -6,6 +6,14 @@ const triggers = [...document.querySelectorAll('[data-image]')];
 let collection = [];
 let position = 0;
 let opener;
+const introductionVideo = document.querySelector('.intro-video video');
+
+function restoreVideoPoster() {
+  // load() restores the poster, rather than leaving the final video frame visible.
+  introductionVideo.load();
+}
+
+introductionVideo.addEventListener('ended', restoreVideoPoster);
 
 function showImage(index) {
   position = (index + collection.length) % collection.length;
@@ -53,7 +61,7 @@ function collapseSections() {
   document.querySelectorAll('details').forEach(section => {
     section.open = false;
   });
-  document.querySelectorAll('video').forEach(video => video.pause());
+  restoreVideoPoster();
   if (viewer.open) viewer.close();
 }
 

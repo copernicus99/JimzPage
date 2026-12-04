@@ -450,6 +450,14 @@ blockquote footer {
   font-size:1rem;
   margin:22px 0 12px;
 }
+.resume-date a,
+.resume-date a[x-apple-data-detectors] {
+  color:inherit !important;
+  font:inherit !important;
+  text-decoration:none !important;
+  pointer-events:none;
+  cursor:inherit;
+}
 .resume-document ul {
   margin-bottom:24px;
 }
@@ -827,7 +835,20 @@ blockquote footer {
 .contact-bottom p {
   font-size:.875rem;
   margin:0;
-  max-width:330px;
+  max-width:380px;
+}
+.contact-details {
+  font-family:ui-monospace,Consolas,monospace;
+}
+.contact-details p + p {
+  margin-top:14px;
+}
+.contact-details a {
+  color:var(--blue);
+  white-space:nowrap;
+}
+.contact-details a:hover {
+  text-decoration:underline;
 }
 .site-footer {
   display:flex;
