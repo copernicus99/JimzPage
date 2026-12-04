@@ -201,7 +201,7 @@ nav a:hover {
 }
 .actions {
   display:flex;
-  flex-wrap:wrap;
+  flex-wrap:nowrap;
   gap:12px;
   margin-top:30px;
 }
@@ -990,6 +990,17 @@ body.viewer-open {
   }
   .intro {
     font-size:1rem;
+  }
+  .actions {
+    gap:8px;
+  }
+  .actions .button {
+    flex:1 1 0;
+    min-width:0;
+    padding:10px 8px;
+    font-size:.875rem;
+    line-height:1.4;
+    text-align:center;
   }
   .portrait {
     justify-self:start;
