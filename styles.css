@@ -445,6 +445,7 @@ blockquote footer {
 .resume-headline {
   color:var(--blue);
   font-weight:600;
+  text-align:center;
 }
 .resume-document h4 {
   color:var(--ink);
