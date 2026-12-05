@@ -429,6 +429,11 @@ blockquote footer {
   font-size:1.8rem;
   margin-bottom:12px;
 }
+.resume-header,
+.resume-education {
+  text-align:center;
+  overflow-wrap:anywhere;
+}
 .resume-headline {
   color:var(--blue);
   font-weight:600;
