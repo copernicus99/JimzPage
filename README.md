@@ -25,8 +25,8 @@ The featured observatory photograph uses `assets/projects/obs2-edited.png`, edit
 ## Professional video and résumé
 
 - `assets/professional/james-irwin-introduction.mp4`: the supplied introduction video, displayed in a portrait player with native playback controls and a separate direct link. The player stays visible; it does not autoplay and uses `preload="none"`. The supplied `introduction-poster.png` remains visible until playback starts and is restored when playback ends or the page is revisited. The MP4 contains H.264 video and AAC audio with its metadata before the media data for progressive playback. No separate caption file was supplied.
-- `assets/professional/james-irwin-resume-2026.docx`: the original supplied Word résumé, available to download from the expanded résumé section.
-- `.resume-document` in `index.html`: a readable HTML version of the résumé with semantic headings/lists and requested web copy edits. Dates are wrapped in `.resume-date`; automatic phone/date detection is disabled, with a scoped fallback to neutralize links inserted into dates by mobile browsers. The explicit contact phone link remains callable. When replacing the Word file, update this HTML to match.
+- `assets/professional/james-irwin-resume-2026-12-05.docx`: the latest supplied Word résumé, available to download from the expanded résumé section. The dated filename ensures visitors receive the new version. The supplied file is copied without modification.
+- `.resume-document` in `index.html`: a readable HTML version of the latest supplied résumé, retaining all source paragraphs and their order with semantic headings/lists and working website, phone, and email links. Dates are wrapped in `.resume-date`; automatic phone/date detection is disabled, with a scoped fallback to neutralize links inserted into dates by mobile browsers. The explicit contact phone link remains callable. When replacing the Word file, update this HTML to match.
 
 Both media files live under `assets/`, so the existing VPS updater copies them along with the rest of the site.
 
