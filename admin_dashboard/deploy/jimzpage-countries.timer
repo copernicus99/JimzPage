@@ -1,0 +1,11 @@
+[Unit]
+Description=Keep JimzPage IP-country data up to date
+
+[Timer]
+OnCalendar=weekly
+Persistent=true
+RandomizedDelaySec=1h
+Unit=jimzpage-countries.service
+
+[Install]
+WantedBy=timers.target

@@ -154,6 +154,45 @@ prunes detail beyond 30 days. The normal event/size limits still apply, and the
 page reports the earliest retained request. Repeating the import is safe; an
 import with no parseable records in the retention window leaves history intact.
 
+## CY country column
+
+The visits table displays a two-letter country code immediately after the IP
+address, including expanded older visits. Hover over the code for its country
+name. `--` indicates a private/reserved address, an unmatched address, or an
+unavailable database. Country describes an approximate network location and
+may reflect a VPN/proxy exit instead of the visitor's location.
+
+Lookups use a local DB-IP Country Lite MMDB file. No visitor IP is sent to a
+geolocation service, and no network request occurs while loading the page.
+The country lookup applies to existing imported visits immediately; it does
+not modify traffic snapshots or change visit totals.
+
+To add this feature to an existing installation, update the checkout and run:
+
+```bash
+bash admin_dashboard/deploy/add_countries.sh
+```
+
+The helper installs a Python-3.9-compatible database reader, runs the tests,
+backs up dashboard files, downloads/validates the database, and restarts only
+the private dashboard service. History, authentication files, Apache, and PHP
+are unchanged. Download or activation errors restore the prior dashboard files.
+
+`jimzpage-countries.timer` checks for an updated database weekly; DB-IP publishes
+Lite editions monthly. Downloads use HTTPS and bounded sizes, validate the
+database before atomic replacement, and retain the previous version on error.
+The database is approximately 8 MB after decompression. The data file is
+`/var/lib/jimzpage-dashboard/ip-country.mmdb`; `JIMZPAGE_COUNTRY_DB` may override
+the path within the protected snapshot directory. To refresh it manually:
+
+```bash
+systemctl start jimzpage-countries.service
+```
+
+DB-IP Country Lite is licensed under CC BY 4.0. The traffic page includes the
+required attribution link. Provider details and license:
+https://db-ip.com/db/download/ip-to-country-lite
+
 ## Verify and troubleshoot
 
 ```bash
