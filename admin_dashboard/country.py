@@ -23,10 +23,16 @@ def lookup_countries(addresses, database):
     result = {address: {"code": "--", "name": "Country unavailable"} for address in addresses}
     try:
         import maxminddb
-    except ImportError:
+    except (ImportError, OSError):
         return result, False
+    opener = getattr(maxminddb, "open_database", None)
+    # An inaccessible package directory can import as a namespace package with
+    # no API. Treat it like an unavailable optional dependency, not a page error.
+    if not callable(opener):
+        return result, False
+    database_error = getattr(maxminddb, "InvalidDatabaseError", ValueError)
     try:
-        with maxminddb.open_database(str(database)) as reader:
+        with opener(str(database)) as reader:
             for address in result:
                 try:
                     if not ipaddress.ip_address(address).is_global:
@@ -41,7 +47,7 @@ def lookup_countries(addresses, database):
                 except (ValueError, TypeError, AttributeError):
                     continue
         return result, True
-    except (OSError, ValueError, maxminddb.InvalidDatabaseError):
+    except (OSError, ValueError, database_error):
         # A missing/corrupt database must not take down the traffic dashboard.
         return {address: {"code": "--", "name": "Country database unavailable"} for address in result}, False
 

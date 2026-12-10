@@ -177,6 +177,11 @@ The helper installs a Python-3.9-compatible database reader, runs the tests,
 backs up dashboard files, downloads/validates the database, and restarts only
 the private dashboard service. History, authentication files, Apache, and PHP
 are unchanged. Download or activation errors restore the prior dashboard files.
+It grants the service group read/search access to the installed country-reader
+package and checks country lookup and rendering of the real traffic snapshot
+as the service account before restarting. Root-only tests cannot verify those
+permissions. An unavailable or incomplete reader falls back to `--` without
+preventing the traffic page from loading.
 
 `jimzpage-countries.timer` checks for an updated database weekly; DB-IP publishes
 Lite editions monthly. Downloads use HTTPS and bounded sizes, validate the

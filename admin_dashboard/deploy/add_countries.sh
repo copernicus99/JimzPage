@@ -7,6 +7,19 @@ country_source="$(cd -- "$(dirname -- "$0")/.." && pwd)"
 country_release="$(readlink -f /opt/jimzpage-dashboard/current)"
 case "$country_release" in /opt/jimzpage-dashboard/releases/*) ;; *) echo "Unexpected installation directory." >&2; exit 1 ;; esac
 "$country_release/.venv/bin/python" -m pip install 'maxminddb>=2.6,<4'
+# pip inherits umask 027. Give the service account read/search access to the
+# newly installed code; credentials and snapshots live outside this environment.
+while IFS= read -r country_site; do
+    case "$country_site" in "$country_release/.venv/"*) ;; *) echo "Unexpected package directory." >&2; exit 1 ;; esac
+    find "$country_site" -mindepth 1 -maxdepth 1 -type d -name 'maxminddb*' -exec chgrp -R jimzpage-dashboard -- {} +
+    find "$country_site" -mindepth 1 -maxdepth 1 -type d -name 'maxminddb*' -exec chmod -R g+rX -- {} +
+done < <("$country_release/.venv/bin/python" - <<'PY'
+import os
+import sysconfig
+for path in sorted({os.path.realpath(sysconfig.get_path(key)) for key in ('purelib', 'platlib')}):
+    print(path)
+PY
+)
 (cd "$country_source/.." && "$country_release/.venv/bin/python" -m unittest discover -s admin_dashboard/tests -q)
 country_backup="/opt/jimzpage-dashboard/backups/countries-$(date -u +%Y%m%dT%H%M%SZ)-$$"
 install -d -o root -g root -m 0700 "$country_backup"
@@ -58,6 +71,21 @@ for country_unit in "${country_units[@]}"; do
 done
 systemctl daemon-reload
 systemctl start jimzpage-countries.service
+# Render the real snapshot as the real service user. A root-only test or an
+# unauthenticated 401 check cannot reveal unreadable packages/database files.
+(cd "$country_release" && runuser -u jimzpage-dashboard -- "$country_release/.venv/bin/python" - <<'PY'
+from admin_dashboard.app import create_app
+from admin_dashboard.country import lookup_countries
+app = create_app()
+countries, available = lookup_countries({'8.8.8.8'}, app.config['COUNTRY_DB'])
+assert available and countries['8.8.8.8']['code'] != '--', 'Country lookup failed under the service account'
+with app.test_request_context('/admin/traffic?days=30'):
+    html = app.view_functions['admin_visitor_traffic']()
+    assert '>CY</abbr>' in html, 'Country header missing'
+    assert 'country database unavailable' not in html.lower(), 'Country data unavailable'
+print('Service-account country lookup and traffic-page render passed.')
+PY
+)
 systemctl restart jimzpage-dashboard
 country_status=""
 for country_attempt in {1..15}; do

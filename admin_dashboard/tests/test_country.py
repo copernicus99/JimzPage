@@ -4,6 +4,7 @@ import gzip
 import io
 import json
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -18,6 +19,14 @@ from test_dashboards import log_line
 
 
 class CountryTests(unittest.TestCase):
+    def test_inaccessible_namespace_package_does_not_crash_the_page(self):
+        # Linux may expose an unreadable package as an empty namespace module.
+        unavailable = types.ModuleType('maxminddb')
+        with patch.dict('sys.modules', {'maxminddb': unavailable}):
+            result, available = lookup_countries({'8.8.8.8'}, 'local.mmdb')
+        self.assertFalse(available)
+        self.assertEqual(result['8.8.8.8']['code'], '--')
+
     def test_offline_ipv4_ipv6_and_private_addresses(self):
         reader = MagicMock()
         reader.get.return_value = {'country': {'iso_code': 'US', 'names': {'en': 'United States'}}}
