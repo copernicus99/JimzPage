@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh JimzPage maintenance every five minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Unit=jimzpage-collection@maintenance.service
+
+[Install]
+WantedBy=timers.target

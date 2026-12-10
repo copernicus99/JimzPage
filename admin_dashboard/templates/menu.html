@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="eyebrow">JimzPage</p><h1>Administration</h1>
+<p class="lede">Website health and visitor activity for JimzPage.</p>
+<div class="menu-grid">
+<a class="panel menu-card" href="{{ url_for('admin_maintenance') }}"><span class="eyebrow">Website operations</span><h2>Maintenance Dashboard</h2><p>Review published files, HTTPS availability, certificate expiry, supporting services, and shared VPS resources.</p><span>Open maintenance dashboard →</span></a>
+<a class="panel menu-card" href="{{ url_for('admin_visitor_traffic') }}"><span class="eyebrow">Audience activity</span><h2>Visitor Traffic</h2><p>Review estimated visits, unique IPs, pages, résumé downloads, referring domains, and request classifications.</p><span>Open visitor traffic →</span></a>
+</div><p class="muted">Both dashboards are read-only. Maintenance checks run every five minutes. Traffic starts accumulating when the dedicated JimzPage log is enabled.</p>
+{% endblock %}

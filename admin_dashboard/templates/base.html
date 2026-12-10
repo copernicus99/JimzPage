@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>{% block title %}Administration{% endblock %} · JimzPage</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+<script src="{{ url_for('static', filename='traffic.js') }}" defer></script></head>
+<body><a class="skip" href="#content">Skip to dashboard</a>
+<main id="content" class="shell">{% block content %}{% endblock %}</main>
+<footer>JimzPage · Private administration · Close the private browser window to clear browser-managed sign-in.</footer>
+</body></html>

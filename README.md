@@ -36,4 +36,9 @@ Avionic Apps and PeopleQuest are presented as historical projects with products 
 
 ## Publishing
 
+Private maintenance and visitor traffic dashboards are available as a separate
+Python service. See [admin_dashboard/README.md](admin_dashboard/README.md) for
+PuTTY installation and operational details. The public portfolio still requires
+no Python runtime or build step.
+
 The site can be hosted directly from these files with no build step. This change is prepared as a pull request for owner review and publication; it adds no deployment workflow.

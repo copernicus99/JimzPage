@@ -1,0 +1,24 @@
+[Unit]
+Description=Collect JimzPage %i dashboard snapshot
+After=network-online.target jimzpage-dashboard.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Group=jimzpage-dashboard
+WorkingDirectory=/opt/jimzpage-dashboard/current
+EnvironmentFile=/etc/jimzpage-dashboard/settings.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/jimzpage-dashboard/current/.venv/bin/python -m admin_dashboard.collect %i
+UMask=0027
+TimeoutStartSec=180
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=read-only
+ProtectSystem=strict
+ReadWritePaths=/var/lib/jimzpage-dashboard
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

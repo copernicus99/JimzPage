@@ -1,0 +1,25 @@
+[Unit]
+Description=JimzPage private administration dashboards
+After=network.target
+
+[Service]
+Type=simple
+User=jimzpage-dashboard
+Group=jimzpage-dashboard
+WorkingDirectory=/opt/jimzpage-dashboard/current
+EnvironmentFile=/etc/jimzpage-dashboard/settings.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/jimzpage-dashboard/current/.venv/bin/waitress-serve --listen=127.0.0.1:8765 --threads=2 --connection-limit=32 --channel-timeout=30 --max-request-body-size=4096 --max-request-header-size=16384 --call admin_dashboard.app:create_app
+Restart=on-failure
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target
