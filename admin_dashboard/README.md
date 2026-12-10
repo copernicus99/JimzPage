@@ -49,6 +49,12 @@ The public site and other virtual hosts' configuration files are not edited.
 Apache's graceful reload is shared by all hosted websites. A private service
 listens only on `127.0.0.1:8765`; there is no new public listening port.
 
+Installation and log rotation validate and gracefully reload the Apache binary
+directly (`/usr/sbin/httpd -t` followed by `-k graceful`). The hosting provider's
+restart wrapper also attempts to restart unrelated PHP-FPM versions; the
+observed VPS already had a PHP 8.3 port-9000 conflict before this installation.
+These dashboards do not change PHP pools or their listening ports.
+
 Open `https://jamesirwin.tech/admin/` after installation. Browser-managed HTTP
 Basic authentication protects every dashboard and its static files, including
 requests made directly to the loopback service. Plain HTTP `/admin` requests

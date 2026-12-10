@@ -17,6 +17,7 @@ dashboard_ssl="/etc/apache2/conf.d/userdata/ssl/2_4/$dashboard_user/$dashboard_v
 [[ "$dashboard_user" =~ ^[A-Za-z0-9_-]+$ && "$dashboard_vhost" =~ ^[A-Za-z0-9_.-]+$ ]] || exit 1
 [[ -s "$dashboard_site_root/index.html" ]] || { echo "Homepage missing at $dashboard_site_root; stop and verify the path." >&2; exit 1; }
 [[ -x /usr/local/cpanel/scripts/rebuildhttpdconf ]] || { echo "Expected Apache configuration tools missing." >&2; exit 1; }
+[[ -x /usr/sbin/httpd ]] || { echo "Expected Apache executable missing." >&2; exit 1; }
 for dashboard_command in python3 apachectl systemctl curl ss tar; do command -v "$dashboard_command" >/dev/null; done
 python3 -c 'import sys; assert sys.version_info >= (3,9), "Python 3.9+ required"'
 apachectl -t
@@ -84,7 +85,7 @@ rollback_dashboard() {
     if ! /usr/local/cpanel/scripts/rebuildhttpdconf || ! apachectl -t; then
         cp -a "$dashboard_backup/httpd.conf" /etc/apache2/conf/httpd.conf
     fi
-    if apachectl -t; then /usr/local/cpanel/scripts/restartsrv_httpd --graceful || true; fi
+    if /usr/sbin/httpd -t; then /usr/sbin/httpd -k graceful || true; fi
     systemctl daemon-reload || true
     if [[ -f "$dashboard_backup/previous-release" ]]; then systemctl restart jimzpage-dashboard || true; fi
     exit "$dashboard_result"
@@ -111,7 +112,9 @@ install -o root -g root -m 0644 "$dashboard_release/admin_dashboard/deploy/logro
 apachectl -t
 grep -E '^[[:space:]]*Include(Optional)?[[:space:]]' /etc/apache2/conf/httpd.conf | grep -Fq "$(dirname "$dashboard_std")/"
 grep -E '^[[:space:]]*Include(Optional)?[[:space:]]' /etc/apache2/conf/httpd.conf | grep -Fq "$(dirname "$dashboard_ssl")/"
-/usr/local/cpanel/scripts/restartsrv_httpd --graceful
+# Reload Apache itself. The hosting wrapper also restarts unrelated PHP-FPM pools.
+/usr/sbin/httpd -t
+/usr/sbin/httpd -k graceful
 systemctl enable jimzpage-dashboard.service
 systemctl enable --now jimzpage-maintenance.timer jimzpage-traffic.timer
 systemctl start jimzpage-collection@maintenance.service jimzpage-collection@traffic.service
