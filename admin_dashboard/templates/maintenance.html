@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Maintenance Dashboard{% endblock %}
+{% block content %}
+<header class="head"><div><p class="eyebrow">JimzPage administration</p><h1>Maintenance Dashboard</h1><p><a href="{{ url_for('admin_menu') }}">← Administration menu</a></p></div>
+<p class="muted">Last collection: {{ dashboard.attention.snapshot.collected_at|traffic_timestamp }}<br>{{ dashboard.attention.snapshot.summary }}</p></header>
+<section class="panel attention {{ dashboard.attention.status }}"><div class="head"><h2>Attention summary</h2><span class="status {{ dashboard.attention.status }}">{{ dashboard.attention.status }}</span></div>
+<p>{{ dashboard.attention.reporting_checks }} of {{ dashboard.attention.configured_checks }} checks reporting current evidence · {{ dashboard.attention.coverage_percent }}% coverage.</p>
+{% for item in dashboard.attention.issues %}<div class="issue"><span class="status {{ item.status }}">{{ item.status }}</span><div><strong>{{ item.label }}</strong><p>{{ item.summary }}</p>{% if item.recommendation %}<p>{{ item.recommendation }}</p>{% endif %}</div></div>{% else %}<p>No attention items in the current collection.</p>{% endfor %}</section>
+<p class="notice">Checks apply to JimzPage. Apache, memory, CPU, and filesystem capacity are shared VPS infrastructure; they do not attribute usage to JimzPage. This dashboard does not inspect other websites’ application data or logs.</p>
+<nav class="filters" aria-label="Maintenance sections">{% for section in dashboard.sections if section.checks %}<a href="#{{ section.id }}">{{ section.label }}</a>{% endfor %}</nav>
+{% for section in dashboard.sections if section.checks %}<section id="{{ section.id }}" class="health-section"><h2>{{ section.label }}</h2><div class="check-grid">
+{% for item in section.checks %}<article class="panel check {{ item.status }}"><div class="head"><h3>{{ item.label }}</h3><span class="status {{ item.status }}">{{ item.status }}</span></div><p>{{ item.summary }}</p>
+<p class="muted">Observed: {{ item.observed_at|traffic_timestamp }}</p>
+{% if item.details %}<details><summary>Evidence</summary><dl>{% for key,value in item.details.items() %}<dt>{{ key|replace('_',' ')|title }}</dt><dd>{{ value }}</dd>{% endfor %}</dl></details>{% endif %}
+{% if item.recommendation %}<p class="notice">{{ item.recommendation }}</p>{% endif %}</article>{% endfor %}</div></section>{% endfor %}
+<p class="muted">Updates, restarts, charges, and email are never triggered here. Backup restore testing and independent uptime alerts are not implemented by these checks.</p>
+{% endblock %}
