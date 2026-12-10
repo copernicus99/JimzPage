@@ -11,6 +11,7 @@ from pathlib import Path
 from flask import Flask, Response, render_template, request
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from .country import DEFAULT_DATABASE, lookup_countries
 from .maintenance import dashboard as maintenance_dashboard
 from .traffic import EASTERN, dashboard as traffic_dashboard, read_snapshot
 
@@ -21,6 +22,7 @@ def create_app(config=None):
         AUTH_FILE=os.getenv("JIMZPAGE_AUTH_FILE", "/etc/jimzpage-dashboard/admin.json"),
         SNAPSHOT_DIR=os.getenv("JIMZPAGE_SNAPSHOT_DIR", "/var/lib/jimzpage-dashboard"),
         HOST_ID=os.getenv("JIMZPAGE_HOST_ID", "jimzpage-vps"),
+        COUNTRY_DB=os.getenv("JIMZPAGE_COUNTRY_DB", DEFAULT_DATABASE),
         MAX_CONTENT_LENGTH=4096,
     )
     if config:
@@ -109,6 +111,8 @@ def create_app(config=None):
         except (KeyError, ValueError):
             error = "Choose valid start and end dates spanning no more than 30 days."
             result = traffic_dashboard(snapshot, 1)
+        result["countries"], result["countries_available"] = lookup_countries(
+            {group["ip"] for group in result["visit_groups"]}, app.config["COUNTRY_DB"])
         return render_template("traffic.html", traffic=result, range_error=error)
 
     return app

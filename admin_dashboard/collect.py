@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import socket
 import ssl
@@ -15,7 +16,7 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from .maintenance import _safe_collect, check
-from .traffic import MAX_SNAPSHOT_BYTES, build_snapshot, read_log_files
+from .traffic import MAX_SNAPSHOT_BYTES, build_snapshot, merge_events, read_log_files, read_snapshot
 
 
 def atomic_snapshot(path, payload):
@@ -119,12 +120,17 @@ def collect_maintenance(root, url, host_id):
             "collected_at": now.isoformat(), "expires_at": (now + timedelta(minutes=15)).isoformat(), "checks": checks}
 
 
-def collect_traffic(log_dir):
+def collect_traffic(log_dir, history=()):
     # Only this virtual host's dedicated logs. Read rotations oldest first, current last.
     paths = sorted(log_dir.glob("access.log*"), key=lambda path: path.stat().st_mtime)
     if not paths:
         raise FileNotFoundError("JimzPage access logs are not available yet")
     events, malformed = read_log_files(paths)
+    events = merge_events(history, events)
+    return bounded_traffic_snapshot(events, malformed)
+
+
+def bounded_traffic_snapshot(events, malformed):
     total = len(events)
     while True:
         payload = build_snapshot(events, malformed)
@@ -135,16 +141,68 @@ def collect_traffic(log_dir):
         events = events[len(events) // 2:]
 
 
+def historical_log_paths(site_root, vhost, *, domlogs_root=Path("/etc/apache2/logs/domlogs"), archive_dir=None):
+    """Only the requested website's access logs; never byte logs or other sites."""
+    if not re.fullmatch(r"[A-Za-z0-9.-]{1,253}", vhost):
+        raise ValueError("invalid virtual host name")
+    site_root = Path(site_root)
+    if len(site_root.parts) != 5 or site_root.parts[1] != "home" or site_root.parts[3] != "public_html":
+        raise ValueError("expected the website's /home/USER/public_html/DOMAIN directory")
+    owner = site_root.parts[2]
+    paths = []
+    for directory in (domlogs_root / owner, domlogs_root):
+        for name in (vhost, vhost + "-ssl_log"):
+            if (directory / name).is_file():
+                paths.append(directory / name)
+    archive_pattern = re.compile(re.escape(vhost) + r"(?:-ssl_log)?-[A-Za-z]{3}-[0-9]{4}\.gz$")
+    for path in (archive_dir or site_root.parent.parent / "logs").glob("*.gz"):
+        if archive_pattern.fullmatch(path.name) and path.is_file():
+            paths.append(path)
+    return sorted(paths, key=lambda path: path.stat().st_mtime)
+
+
+def import_history(site_root, vhost, output):
+    paths = historical_log_paths(site_root, vhost)
+    if not paths:
+        raise FileNotFoundError("No matching historical access logs were found")
+    events, malformed = read_log_files(paths)
+    if not events:
+        raise ValueError("No parseable requests within the last 30 days; history was not changed")
+    existing_path = output / "traffic-history.json"
+    if existing_path.exists():
+        existing = read_snapshot(existing_path)
+        if existing.get("status") == "unavailable":
+            raise ValueError("Existing history snapshot is invalid; preserve it for investigation")
+        events = merge_events(existing["events"], events)
+    payload = bounded_traffic_snapshot(events, malformed)
+    atomic_snapshot(existing_path, payload)
+    unique_files = {(path.stat().st_dev, path.stat().st_ino) for path in paths}
+    print(f"Historical import: {len(unique_files)} unique source files; {len(payload['events'])} retained requests; {malformed} malformed records.")
+    print(f"Earliest retained request: {payload['earliest_event_at']}")
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("kind", choices=("maintenance", "traffic"))
+    parser.add_argument("kind", choices=("maintenance", "traffic", "history"))
+    parser.add_argument("--vhost", help="Exact virtual-host name for a one-time historical import")
     args = parser.parse_args()
     output = Path(os.getenv("JIMZPAGE_SNAPSHOT_DIR", "/var/lib/jimzpage-dashboard"))
+    if args.kind == "history":
+        if not args.vhost:
+            parser.error("history requires --vhost")
+        import_history(Path(os.environ["JIMZPAGE_SITE_ROOT"]), args.vhost, output)
+        return
     if args.kind == "maintenance":
         payload = collect_maintenance(Path(os.environ["JIMZPAGE_SITE_ROOT"]), os.environ["JIMZPAGE_PUBLIC_URL"],
                                       os.getenv("JIMZPAGE_HOST_ID", "jimzpage-vps"))
     else:
-        payload = collect_traffic(Path("/var/log/jimzpage"))
+        history_path = output / "traffic-history.json"
+        history = read_snapshot(history_path) if history_path.exists() else None
+        if history is not None and history.get("status") == "unavailable":
+            raise ValueError("Historical traffic snapshot is invalid; collection was not overwritten")
+        payload = collect_traffic(Path("/var/log/jimzpage"), history["events"] if history else ())
+        if history and len(history["events"]) != history.get("event_count"):
+            atomic_snapshot(history_path, bounded_traffic_snapshot(history["events"], history.get("malformed_count", 0)))
     atomic_snapshot(output / (args.kind + ".json"), payload)
 
 

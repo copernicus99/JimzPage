@@ -87,14 +87,40 @@ def parse_line(line: str) -> dict[str, Any] | None:
     }
 
 
+def merge_events(*groups: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Merge overlapping logs as multisets, preserving repeated requests in a file.
+
+    A log copied into an archive or written to two destinations must not count
+    twice. Take the greatest observed multiplicity of each sanitized record.
+    """
+    fields = ("ip", "occurred_at", "method", "path", "status", "referrer_domain", "user_agent", "classification")
+    counts = Counter()
+    for group in groups:
+        counts |= Counter(tuple(event[field] for field in fields) for event in group)
+    ordered = sorted(counts, key=lambda key: key[1], reverse=True)
+    result = []
+    for key in ordered:
+        result.extend(dict(zip(fields, key)) for _ in range(min(counts[key], MAX_EVENTS - len(result))))
+        if len(result) >= MAX_EVENTS:
+            break
+    return sorted(result, key=lambda event: event["occurred_at"])
+
+
 def read_log_files(paths: Iterable[Path], *, now: datetime | None = None, retention_days: int = 30) -> tuple[list[dict[str, Any]], int]:
     """Bound decoded input as well as retained records, including gzip expansion."""
     from collections import deque
     cutoff = (now or datetime.now(timezone.utc)) - timedelta(days=retention_days)
-    events = deque(maxlen=MAX_EVENTS)
+    events = []
+    seen_files = set()
     malformed = 0
     remaining = 128_000_000
     for path in paths:
+        stat = path.stat()
+        identity = (stat.st_dev, stat.st_ino)
+        if identity in seen_files:
+            continue
+        seen_files.add(identity)
+        file_events = deque(maxlen=MAX_EVENTS)
         opener = gzip.open if path.suffix == ".gz" else open
         try:
             with opener(path, "rt", encoding="utf-8", errors="replace") as stream:
@@ -116,11 +142,12 @@ def read_log_files(paths: Iterable[Path], *, now: datetime | None = None, retent
                         continue
                     occurred = datetime.fromisoformat(event["occurred_at"].replace("Z", "+00:00"))
                     if cutoff <= occurred <= (now or datetime.now(timezone.utc)):
-                        events.append(event)
+                        file_events.append(event)
         except (OSError, EOFError):
             malformed += 1
         if remaining <= 0:
             raise ValueError("traffic input exceeds 128 MB decoded limit")
+        events = merge_events(events, file_events)
     return sorted(events, key=lambda item: item["occurred_at"]), malformed
 
 

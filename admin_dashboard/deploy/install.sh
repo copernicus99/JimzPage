@@ -17,6 +17,7 @@ dashboard_ssl="/etc/apache2/conf.d/userdata/ssl/2_4/$dashboard_user/$dashboard_v
 [[ "$dashboard_user" =~ ^[A-Za-z0-9_-]+$ && "$dashboard_vhost" =~ ^[A-Za-z0-9_.-]+$ ]] || exit 1
 [[ -s "$dashboard_site_root/index.html" ]] || { echo "Homepage missing at $dashboard_site_root; stop and verify the path." >&2; exit 1; }
 [[ -x /usr/local/cpanel/scripts/rebuildhttpdconf ]] || { echo "Expected Apache configuration tools missing." >&2; exit 1; }
+[[ -x /usr/sbin/httpd ]] || { echo "Expected Apache executable missing." >&2; exit 1; }
 for dashboard_command in python3 apachectl systemctl curl ss tar; do command -v "$dashboard_command" >/dev/null; done
 python3 -c 'import sys; assert sys.version_info >= (3,9), "Python 3.9+ required"'
 apachectl -t
@@ -60,7 +61,8 @@ cp -a /etc/apache2/conf/httpd.conf "$dashboard_backup/httpd.conf"
 [[ ! -L "$dashboard_base/current" ]] || readlink "$dashboard_base/current" > "$dashboard_backup/previous-release"
 dashboard_files=("$dashboard_std" "$dashboard_ssl" /etc/logrotate.d/jimzpage-dashboard
     /etc/systemd/system/jimzpage-dashboard.service /etc/systemd/system/jimzpage-collection@.service
-    /etc/systemd/system/jimzpage-maintenance.timer /etc/systemd/system/jimzpage-traffic.timer)
+    /etc/systemd/system/jimzpage-maintenance.timer /etc/systemd/system/jimzpage-traffic.timer
+    /etc/systemd/system/jimzpage-countries.service /etc/systemd/system/jimzpage-countries.timer)
 for dashboard_file in "${dashboard_files[@]}"; do
     [[ ! -f "$dashboard_file" ]] || cp --parents -a "$dashboard_file" "$dashboard_backup/"
 done
@@ -69,7 +71,7 @@ rollback_dashboard() {
     trap - ERR
     echo "Installation failed. Restoring feature configuration from $dashboard_backup." >&2
     if [[ ! -f "$dashboard_backup/previous-release" ]]; then
-        systemctl disable --now jimzpage-maintenance.timer jimzpage-traffic.timer jimzpage-dashboard.service || true
+        systemctl disable --now jimzpage-maintenance.timer jimzpage-traffic.timer jimzpage-countries.timer jimzpage-dashboard.service || true
     fi
     for dashboard_file in "${dashboard_files[@]}"; do
         if [[ -f "$dashboard_backup$dashboard_file" ]]; then
@@ -84,14 +86,14 @@ rollback_dashboard() {
     if ! /usr/local/cpanel/scripts/rebuildhttpdconf || ! apachectl -t; then
         cp -a "$dashboard_backup/httpd.conf" /etc/apache2/conf/httpd.conf
     fi
-    if apachectl -t; then /usr/local/cpanel/scripts/restartsrv_httpd --graceful || true; fi
+    if /usr/sbin/httpd -t; then /usr/sbin/httpd -k graceful || true; fi
     systemctl daemon-reload || true
     if [[ -f "$dashboard_backup/previous-release" ]]; then systemctl restart jimzpage-dashboard || true; fi
     exit "$dashboard_result"
 }
 trap rollback_dashboard ERR
 ln -sfn "$dashboard_release" "$dashboard_base/current"
-for dashboard_unit in jimzpage-dashboard.service jimzpage-collection@.service jimzpage-maintenance.timer jimzpage-traffic.timer; do
+for dashboard_unit in jimzpage-dashboard.service jimzpage-collection@.service jimzpage-maintenance.timer jimzpage-traffic.timer jimzpage-countries.service jimzpage-countries.timer; do
     install -o root -g root -m 0644 "$dashboard_release/admin_dashboard/deploy/$dashboard_unit" /etc/systemd/system/
 done
 systemctl daemon-reload
@@ -111,10 +113,15 @@ install -o root -g root -m 0644 "$dashboard_release/admin_dashboard/deploy/logro
 apachectl -t
 grep -E '^[[:space:]]*Include(Optional)?[[:space:]]' /etc/apache2/conf/httpd.conf | grep -Fq "$(dirname "$dashboard_std")/"
 grep -E '^[[:space:]]*Include(Optional)?[[:space:]]' /etc/apache2/conf/httpd.conf | grep -Fq "$(dirname "$dashboard_ssl")/"
-/usr/local/cpanel/scripts/restartsrv_httpd --graceful
+# Reload Apache itself. The hosting wrapper also restarts unrelated PHP-FPM pools.
+/usr/sbin/httpd -t
+/usr/sbin/httpd -k graceful
 systemctl enable jimzpage-dashboard.service
-systemctl enable --now jimzpage-maintenance.timer jimzpage-traffic.timer
+systemctl enable --now jimzpage-maintenance.timer jimzpage-traffic.timer jimzpage-countries.timer
 systemctl start jimzpage-collection@maintenance.service jimzpage-collection@traffic.service
+if ! systemctl start jimzpage-countries.service; then
+    echo "Country database download unavailable; CY will show -- until a successful refresh."
+fi
 trap - ERR
 echo "Installed. Open https://jamesirwin.tech/admin/ and sign in."
 echo "Configuration backup: $dashboard_backup"

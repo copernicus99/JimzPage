@@ -49,6 +49,12 @@ The public site and other virtual hosts' configuration files are not edited.
 Apache's graceful reload is shared by all hosted websites. A private service
 listens only on `127.0.0.1:8765`; there is no new public listening port.
 
+Installation and log rotation validate and gracefully reload the Apache binary
+directly (`/usr/sbin/httpd -t` followed by `-k graceful`). The hosting provider's
+restart wrapper also attempts to restart unrelated PHP-FPM versions; the
+observed VPS already had a PHP 8.3 port-9000 conflict before this installation.
+These dashboards do not change PHP pools or their listening ports.
+
 Open `https://jamesirwin.tech/admin/` after installation. Browser-managed HTTP
 Basic authentication protects every dashboard and its static files, including
 requests made directly to the loopback service. Plain HTTP `/admin` requests
@@ -109,10 +115,88 @@ the collector never trusts arbitrary forwarded headers.
   they contain ordinary full access-log request lines, unlike the sanitized
   snapshots. Rotated files and any backups follow their own retention rules.
 
-Traffic collection begins when the new log is enabled. It does not import
-historical logs from other sites or promise 30 days of pre-installation data.
+Traffic collection begins when the new log is enabled. Available historical
+JimzPage logs can be imported explicitly using the procedure below. Missing or
+expired source logs cannot be reconstructed.
 Both timers refresh every five minutes. Times and date filters use US Eastern
 time, including daylight-saving transitions.
+
+## Import available historical traffic
+
+From an updated repository checkout, run as root through PuTTY:
+
+```bash
+bash admin_dashboard/deploy/import_history.sh EXACT_VIRTUAL_HOST
+```
+
+Replace `EXACT_VIRTUAL_HOST` with the Apache virtual-host name for JimzPage.
+The importer reads only that host's HTTP/HTTPS access logs and its matching
+monthly gzip archives, using the account derived from the configured document
+root. Byte-count logs and other websites' logs are excluded. Source logs are
+not modified or copied into the website directory.
+
+The helper runs the tests, backs up the deployed collector and snapshots,
+pauses traffic collection, updates only collector code, and writes a protected
+sanitized history snapshot. It then collects traffic twice to verify that the
+import remains available across refreshes and restores the timer's prior state.
+It does not reload Apache, PHP, or the dashboard application, and does not
+change the administrator account. An error triggers restoration of the prior
+collector and snapshots.
+
+Repeated paths to the same file are read once. Overlapping archives and live
+logs are merged using the maximum observed multiplicity of identical sanitized
+records. Multiple identical requests in one source file are preserved; duplicate
+copies across files do not inflate counts. Requests whose retained fields are
+identical within one second cannot be distinguished across sources.
+
+The scheduled collector merges this saved history into future snapshots and
+prunes detail beyond 30 days. The normal event/size limits still apply, and the
+page reports the earliest retained request. Repeating the import is safe; an
+import with no parseable records in the retention window leaves history intact.
+
+## CY country column
+
+The visits table displays a two-letter country code immediately after the IP
+address, including expanded older visits. Hover over the code for its country
+name. `--` indicates a private/reserved address, an unmatched address, or an
+unavailable database. Country describes an approximate network location and
+may reflect a VPN/proxy exit instead of the visitor's location.
+
+Lookups use a local DB-IP Country Lite MMDB file. No visitor IP is sent to a
+geolocation service, and no network request occurs while loading the page.
+The country lookup applies to existing imported visits immediately; it does
+not modify traffic snapshots or change visit totals.
+
+To add this feature to an existing installation, update the checkout and run:
+
+```bash
+bash admin_dashboard/deploy/add_countries.sh
+```
+
+The helper installs a Python-3.9-compatible database reader, runs the tests,
+backs up dashboard files, downloads/validates the database, and restarts only
+the private dashboard service. History, authentication files, Apache, and PHP
+are unchanged. Download or activation errors restore the prior dashboard files.
+It grants the service group read/search access to the installed country-reader
+package and checks country lookup and rendering of the real traffic snapshot
+as the service account before restarting. Root-only tests cannot verify those
+permissions. An unavailable or incomplete reader falls back to `--` without
+preventing the traffic page from loading.
+
+`jimzpage-countries.timer` checks for an updated database weekly; DB-IP publishes
+Lite editions monthly. Downloads use HTTPS and bounded sizes, validate the
+database before atomic replacement, and retain the previous version on error.
+The database is approximately 8 MB after decompression. The data file is
+`/var/lib/jimzpage-dashboard/ip-country.mmdb`; `JIMZPAGE_COUNTRY_DB` may override
+the path within the protected snapshot directory. To refresh it manually:
+
+```bash
+systemctl start jimzpage-countries.service
+```
+
+DB-IP Country Lite is licensed under CC BY 4.0. The traffic page includes the
+required attribution link. Provider details and license:
+https://db-ip.com/db/download/ip-to-country-lite
 
 ## Verify and troubleshoot
 
