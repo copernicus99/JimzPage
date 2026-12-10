@@ -115,10 +115,44 @@ the collector never trusts arbitrary forwarded headers.
   they contain ordinary full access-log request lines, unlike the sanitized
   snapshots. Rotated files and any backups follow their own retention rules.
 
-Traffic collection begins when the new log is enabled. It does not import
-historical logs from other sites or promise 30 days of pre-installation data.
+Traffic collection begins when the new log is enabled. Available historical
+JimzPage logs can be imported explicitly using the procedure below. Missing or
+expired source logs cannot be reconstructed.
 Both timers refresh every five minutes. Times and date filters use US Eastern
 time, including daylight-saving transitions.
+
+## Import available historical traffic
+
+From an updated repository checkout, run as root through PuTTY:
+
+```bash
+bash admin_dashboard/deploy/import_history.sh EXACT_VIRTUAL_HOST
+```
+
+Replace `EXACT_VIRTUAL_HOST` with the Apache virtual-host name for JimzPage.
+The importer reads only that host's HTTP/HTTPS access logs and its matching
+monthly gzip archives, using the account derived from the configured document
+root. Byte-count logs and other websites' logs are excluded. Source logs are
+not modified or copied into the website directory.
+
+The helper runs the tests, backs up the deployed collector and snapshots,
+pauses traffic collection, updates only collector code, and writes a protected
+sanitized history snapshot. It then collects traffic twice to verify that the
+import remains available across refreshes and restores the timer's prior state.
+It does not reload Apache, PHP, or the dashboard application, and does not
+change the administrator account. An error triggers restoration of the prior
+collector and snapshots.
+
+Repeated paths to the same file are read once. Overlapping archives and live
+logs are merged using the maximum observed multiplicity of identical sanitized
+records. Multiple identical requests in one source file are preserved; duplicate
+copies across files do not inflate counts. Requests whose retained fields are
+identical within one second cannot be distinguished across sources.
+
+The scheduled collector merges this saved history into future snapshots and
+prunes detail beyond 30 days. The normal event/size limits still apply, and the
+page reports the earliest retained request. Repeating the import is safe; an
+import with no parseable records in the retention window leaves history intact.
 
 ## Verify and troubleshoot
 
